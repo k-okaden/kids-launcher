@@ -1,0 +1,32 @@
+rules_version = '2';
+// __PARENT_EMAILS__ は tools/make-rules.sh が保護者のメールアドレスに置き換える。
+// 生成された firestore.rules は個人情報を含むのでリポジトリに入れない。
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function isParent() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [__PARENT_EMAILS__];
+    }
+    function isSelf(id) { return request.auth != null && request.auth.uid == id; }
+
+    match /requests/{id} {
+      allow read, delete: if isParent();
+      allow create, update: if isSelf(id)
+        && request.resource.data.keys().hasOnly(['code', 'name', 'at'])
+        && request.resource.data.code is string && request.resource.data.code.size() == 6
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.at == request.time;
+    }
+    match /tablets/{id} {
+      allow get: if isParent() || isSelf(id);
+      allow list, create, update, delete: if isParent();
+      match /state/now {
+        allow read, delete: if isParent();
+        allow create, update: if isSelf(id)
+          && exists(/databases/$(db)/documents/tablets/$(id));
+      }
+    }
+  }
+}

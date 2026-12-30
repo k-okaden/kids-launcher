@@ -1,0 +1,9 @@
+.gradle/
+build/
+local.properties
+firebase.properties
+firestore.rules
+.firebaserc
+.firebase/
+node_modules/
+*.log

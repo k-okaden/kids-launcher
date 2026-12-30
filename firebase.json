@@ -1,0 +1,12 @@
+{
+  "firestore": { "rules": "firestore.rules" },
+  "hosting": {
+    "public": "web",
+    "ignore": ["firebase.json", "**/.*"],
+    "headers": [{ "source": "**", "headers": [
+      { "key": "X-Robots-Tag", "value": "noindex" },
+      { "key": "X-Frame-Options", "value": "DENY" },
+      { "key": "Cache-Control", "value": "no-cache" } ] }]
+  },
+  "emulators": { "firestore": { "port": 8787 }, "ui": { "enabled": false } }
+}
